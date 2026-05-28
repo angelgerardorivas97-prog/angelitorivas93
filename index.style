@@ -1,0 +1,965 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dominó Clásico</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    overflow:hidden;
+    background:#1b1b1b;
+    color:white;
+}
+
+/* ================= MENU ================= */
+
+#menu{
+    position:fixed;
+    inset:0;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    background:
+    linear-gradient(#1b1b1b,#050505);
+
+    z-index:100;
+}
+
+#menu h1{
+
+    font-size:70px;
+
+    color:white;
+
+    margin-bottom:15px;
+
+    letter-spacing:4px;
+}
+
+#menu h2{
+
+    color:#bbb;
+
+    margin-bottom:35px;
+
+    letter-spacing:3px;
+}
+
+.btn{
+
+    padding:14px 28px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#ffffff;
+
+    color:#111;
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+    margin:8px;
+
+    box-shadow:
+    0 4px 8px rgba(0,0,0,.4);
+}
+
+.btn:hover{
+
+    transform:translateY(-3px);
+
+    background:#f0f0f0;
+}
+
+/* ================= INSTRUCCIONES ================= */
+
+#instructionsMenu{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,.75);
+
+    display:none;
+
+    justify-content:center;
+
+    align-items:center;
+
+    z-index:200;
+}
+
+#instructionsBox{
+
+    width:90%;
+    max-width:600px;
+
+    background:
+    linear-gradient(
+        to bottom,
+        #f5f5f5,
+        #dcdcdc
+    );
+
+    border-radius:20px;
+
+    padding:30px;
+
+    color:#111;
+
+    box-shadow:
+    0 10px 30px rgba(0,0,0,.5);
+
+    text-align:center;
+}
+
+#instructionsBox h1{
+
+    margin-bottom:20px;
+
+    font-size:40px;
+}
+
+#instructionsText{
+
+    text-align:left;
+
+    font-size:20px;
+
+    line-height:1.7;
+
+    margin-bottom:25px;
+}
+
+/* ================= GAME ================= */
+
+#game{
+    display:none;
+    width:100vw;
+    height:100vh;
+}
+
+#table{
+
+    position:fixed;
+
+    inset:0;
+
+    overflow:hidden;
+
+    background:#0f0f0f;
+}
+
+/* ================= TEXTO ================= */
+
+#turnText{
+
+    position:absolute;
+
+    top:15px;
+    left:15px;
+
+    color:white;
+
+    font-size:28px;
+
+    font-weight:bold;
+
+    z-index:20;
+}
+
+/* ================= ZONAS ================= */
+
+#aiZone,
+#playerZone{
+
+    width:95%;
+
+    background:
+    rgba(0,0,0,.25);
+
+    border-radius:18px;
+
+    padding:10px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+}
+
+#aiZone{
+
+    position:absolute;
+
+    top:15px;
+
+    left:50%;
+
+    transform:translateX(-50%);
+}
+
+#playerZone{
+
+    position:absolute;
+
+    bottom:10px;
+
+    left:50%;
+
+    transform:translateX(-50%);
+}
+
+#aiLabel,
+#playerLabel{
+
+    color:white;
+
+    font-size:22px;
+
+    font-weight:bold;
+
+    margin-bottom:10px;
+}
+
+#aiHand,
+#playerHand{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    justify-content:center;
+
+    gap:12px;
+}
+
+/* ================= TABLERO ================= */
+
+#boardZone{
+
+    position:absolute;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    width:97vw;
+    height:46vh;
+
+    min-height:420px;
+
+    border-radius:25px;
+
+    overflow:hidden;
+
+    border:8px solid #3b220f;
+
+    background:
+
+    radial-gradient(
+        circle,
+        rgba(0,90,0,.95),
+        rgba(0,55,0,1)
+    );
+
+    box-shadow:
+    inset 0 0 35px rgba(0,0,0,.45),
+    0 8px 25px rgba(0,0,0,.55);
+}
+
+#board{
+
+    position:relative;
+
+    width:100%;
+    height:100%;
+}
+
+/* ================= DOMINOS ================= */
+
+.domino{
+
+    width:64px;
+    height:128px;
+
+    background:
+    linear-gradient(
+        to bottom,
+        #ffffff,
+        #ececec
+    );
+
+    border:2px solid #111;
+
+    border-radius:12px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:space-between;
+
+    overflow:hidden;
+
+    cursor:pointer;
+
+    transition:
+    transform .2s ease,
+    box-shadow .2s ease;
+
+    box-shadow:
+    0 4px 8px rgba(0,0,0,.35);
+
+    position:relative;
+}
+
+.domino:hover{
+
+    transform:
+    translateY(-6px);
+
+    box-shadow:
+    0 8px 15px rgba(0,0,0,.45);
+}
+
+.middle{
+
+    height:3px;
+
+    background:#111;
+}
+
+.half{
+
+    flex:1;
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(3,1fr);
+
+    place-items:center;
+
+    padding:6px;
+}
+
+.dot{
+
+    width:10px;
+    height:10px;
+
+    border-radius:50%;
+
+    background:#111;
+
+    box-shadow:
+    inset 0 1px 2px rgba(255,255,255,.3);
+}
+
+/* ================= IA ================= */
+
+.back{
+
+    background:
+    repeating-linear-gradient(
+        45deg,
+        #c40000,
+        #c40000 8px,
+        #910000 8px,
+        #910000 16px
+    );
+
+    border:2px solid #111;
+}
+
+.back::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+    radial-gradient(
+        rgba(255,255,255,.15),
+        transparent 70%
+    );
+}
+
+/* ================= TABLERO ================= */
+
+.boardPiece{
+
+    position:absolute;
+
+    transition:
+    left .35s ease,
+    top .35s ease,
+    transform .35s ease;
+}
+
+/* ================= BOTON ================= */
+
+#drawBtn{
+
+    position:absolute;
+
+    bottom:220px;
+
+    left:50%;
+
+    transform:translateX(-50%);
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:700px){
+
+    #menu h1{
+        font-size:52px;
+    }
+
+    .domino{
+
+        width:54px;
+        height:108px;
+    }
+
+    .dot{
+
+        width:8px;
+        height:8px;
+    }
+
+    #boardZone{
+        height:40vh;
+    }
+
+    #instructionsBox h1{
+        font-size:30px;
+    }
+
+    #instructionsText{
+        font-size:17px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= MENU ================= -->
+
+<div id="menu">
+
+    <h1>DOMINÓ</h1>
+
+    <h2>CLÁSICO</h2>
+
+    <button class="btn" onclick="startGame()">
+        INICIAR
+    </button>
+
+    <button class="btn" onclick="showInstructions()">
+        INSTRUCCIONES
+    </button>
+
+</div>
+
+<!-- ================= INSTRUCCIONES ================= -->
+
+<div id="instructionsMenu">
+
+    <div id="instructionsBox">
+
+        <h1>¿CÓMO JUGAR?</h1>
+
+        <div id="instructionsText">
+
+            <p>
+            🎲 El objetivo es quedarte sin fichas antes que la IA.
+            </p>
+
+            <br>
+
+            <p>
+            🧩 Solo puedes colocar fichas que coincidan
+            con alguno de los extremos del tablero.
+            </p>
+
+            <br>
+
+            <p>
+            ➕ Ejemplo:
+            si el tablero termina en 5,
+            debes poner una ficha que tenga 5.
+            </p>
+
+            <br>
+
+            <p>
+            🔄 Si no tienes movimientos,
+            presiona “TOMAR FICHA”.
+            </p>
+
+            <br>
+
+            <p>
+            🏆 Gana quien se quede sin fichas primero.
+            </p>
+
+        </div>
+
+        <button class="btn" onclick="closeInstructions()">
+            CERRAR
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ================= JUEGO ================= -->
+
+<div id="game">
+
+    <div id="table">
+
+        <div id="turnText">
+            Tu turno
+        </div>
+
+        <div id="aiZone">
+
+            <div id="aiLabel">
+                IA
+            </div>
+
+            <div id="aiHand"></div>
+
+        </div>
+
+        <div id="boardZone">
+
+            <div id="board"></div>
+
+        </div>
+
+        <button class="btn" id="drawBtn" onclick="drawPiece()">
+            TOMAR FICHA
+        </button>
+
+        <div id="playerZone">
+
+            <div id="playerLabel">
+                TUS FICHAS
+            </div>
+
+            <div id="playerHand"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const playerHandDiv=document.getElementById("playerHand");
+const aiHandDiv=document.getElementById("aiHand");
+const boardDiv=document.getElementById("board");
+const turnText=document.getElementById("turnText");
+
+let dominoes=[];
+let stock=[];
+let player=[];
+let ai=[];
+let board=[];
+
+let playerTurn=true;
+
+/* ================= GENERAR ================= */
+
+function generateDominoes(){
+
+    dominoes=[];
+
+    for(let i=0;i<=6;i++){
+
+        for(let j=i;j<=6;j++){
+
+            dominoes.push([i,j]);
+        }
+    }
+
+    dominoes.sort(()=>Math.random()-0.5);
+}
+
+/* ================= CREAR DOMINO ================= */
+
+function createDominoElement(values,hidden=false){
+
+    const d=document.createElement("div");
+
+    d.className="domino";
+
+    if(hidden){
+
+        d.classList.add("back");
+
+        return d;
+    }
+
+    const top=document.createElement("div");
+    top.className="half";
+
+    const middle=document.createElement("div");
+    middle.className="middle";
+
+    const bottom=document.createElement("div");
+    bottom.className="half";
+
+    createDots(top,values[0]);
+    createDots(bottom,values[1]);
+
+    d.append(top,middle,bottom);
+
+    return d;
+}
+
+/* ================= PUNTOS ================= */
+
+function createDots(container,num){
+
+    const positions={
+        1:[4],
+        2:[0,8],
+        3:[0,4,8],
+        4:[0,2,6,8],
+        5:[0,2,4,6,8],
+        6:[0,2,3,5,6,8]
+    };
+
+    for(let i=0;i<9;i++){
+
+        const cell=document.createElement("div");
+
+        if(
+            positions[num] &&
+            positions[num].includes(i)
+        ){
+
+            const dot=document.createElement("div");
+
+            dot.className="dot";
+
+            cell.appendChild(dot);
+        }
+
+        container.appendChild(cell);
+    }
+}
+
+/* ================= INICIAR ================= */
+
+function startGame(){
+
+    document.getElementById("menu")
+    .style.display="none";
+
+    document.getElementById("game")
+    .style.display="block";
+
+    setupGame();
+}
+
+function setupGame(){
+
+    generateDominoes();
+
+    player=dominoes.splice(0,7);
+    ai=dominoes.splice(0,7);
+
+    stock=[...dominoes];
+
+    board=[];
+
+    playerTurn=true;
+
+    renderHands();
+    renderBoard();
+}
+
+/* ================= MANOS ================= */
+
+function renderHands(){
+
+    playerHandDiv.innerHTML="";
+    aiHandDiv.innerHTML="";
+
+    player.forEach((piece,index)=>{
+
+        const dom=createDominoElement(piece);
+
+        dom.onclick=()=>{
+
+            if(!playerTurn) return;
+
+            playPlayer(index);
+        };
+
+        playerHandDiv.appendChild(dom);
+    });
+
+    ai.forEach(()=>{
+
+        aiHandDiv.appendChild(
+            createDominoElement([],true)
+        );
+    });
+}
+
+/* ================= TABLERO ================= */
+
+function renderBoard(){
+
+    boardDiv.innerHTML="";
+
+    const cols=10;
+
+    board.forEach((piece,index)=>{
+
+        const dom=createDominoElement(piece);
+
+        dom.classList.add("boardPiece");
+
+        const row=Math.floor(index / cols);
+
+        const col=index % cols;
+
+        let x;
+
+        if(row % 2===0){
+
+            x=40 + (col * 82);
+
+        }else{
+
+            x=40 + ((cols-1-col) * 82);
+        }
+
+        const y=40 + (row * 82);
+
+        dom.style.left=x+"px";
+        dom.style.top=y+"px";
+
+        if(index % 2===0){
+
+            dom.style.transform="rotate(90deg)";
+
+        }else{
+
+            dom.style.transform="rotate(0deg)";
+        }
+
+        boardDiv.appendChild(dom);
+    });
+}
+
+/* ================= VALIDAR ================= */
+
+function canPlay(piece){
+
+    if(board.length===0) return true;
+
+    const left=board[0][0];
+    const right=board[board.length-1][1];
+
+    return (
+        piece.includes(left) ||
+        piece.includes(right)
+    );
+}
+
+/* ================= COLOCAR ================= */
+
+function placePiece(piece){
+
+    if(board.length===0){
+
+        board.push(piece);
+        return;
+    }
+
+    const left=board[0][0];
+    const right=board[board.length-1][1];
+
+    if(piece.includes(right)){
+
+        if(piece[0]===right){
+
+            board.push(piece);
+
+        }else{
+
+            board.push([piece[1],piece[0]]);
+        }
+
+        return;
+    }
+
+    if(piece.includes(left)){
+
+        if(piece[1]===left){
+
+            board.unshift(piece);
+
+        }else{
+
+            board.unshift([piece[1],piece[0]]);
+        }
+    }
+}
+
+/* ================= JUGADOR ================= */
+
+function playPlayer(index){
+
+    const piece=[...player[index]];
+
+    if(!canPlay(piece)){
+
+        alert("Movimiento inválido");
+        return;
+    }
+
+    placePiece(piece);
+
+    player.splice(index,1);
+
+    renderHands();
+    renderBoard();
+
+    if(player.length===0){
+
+        alert("GANASTE");
+        location.reload();
+        return;
+    }
+
+    playerTurn=false;
+
+    turnText.innerText="Turno IA";
+
+    setTimeout(aiPlay,700);
+}
+
+/* ================= ROBAR ================= */
+
+function drawPiece(){
+
+    if(!playerTurn) return;
+
+    if(stock.length===0){
+
+        alert("Sin fichas");
+        return;
+    }
+
+    player.push(stock.pop());
+
+    renderHands();
+}
+
+/* ================= IA ================= */
+
+function aiPlay(){
+
+    for(let i=0;i<ai.length;i++){
+
+        const piece=[...ai[i]];
+
+        if(canPlay(piece)){
+
+            placePiece(piece);
+
+            ai.splice(i,1);
+
+            renderHands();
+            renderBoard();
+
+            if(ai.length===0){
+
+                alert("PERDISTE");
+                location.reload();
+                return;
+            }
+
+            playerTurn=true;
+
+            turnText.innerText="Tu turno";
+
+            return;
+        }
+    }
+
+    if(stock.length>0){
+
+        ai.push(stock.pop());
+
+        renderHands();
+
+        setTimeout(aiPlay,700);
+
+        return;
+    }
+
+    playerTurn=true;
+
+    turnText.innerText="Tu turno";
+}
+
+/* ================= INSTRUCCIONES ================= */
+
+function showInstructions(){
+
+    document.getElementById("instructionsMenu")
+    .style.display="flex";
+}
+
+function closeInstructions(){
+
+    document.getElementById("instructionsMenu")
+    .style.display="none";
+}
+
+</script>
+
+</body>
+</html>
+```
